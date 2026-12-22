@@ -74,7 +74,7 @@
       <div class="admin-section">
         <h3 id="form-link-title">2. Añadir Nuevo Enlace</h3>
         <label>Nombre <input type="text" id="new-title" placeholder="Ej: Porra Peña Sevilla" /></label>
-        <label>Enlace (URL) <input type="url" id="new-url" placeholder="https://fernandez.click" /></label>
+        <label>Enlace (URL) <input type="url" id="new-url" placeholder="https://porra.fernandez.click" /></label>
         <label>Emoji, URL logo o subir imagen <input type="text" id="new-icon" placeholder="⚽ o subir foto" /><input type="file" accept="image/*" onchange="upImg(event,'new-icon')" /></label>
         <div style="display:flex;gap:.5rem">
           <button class="btn btn-blue" id="btn-save-link" style="flex:1" onclick="saveLink()">+ Añadir enlace</button>
@@ -89,9 +89,8 @@
   </div>
 
   <script>
-    const SB_URL = 'https://supabase.co';
+    const SB_URL = 'https://ihclmujluncxhamwitke.supabase.co';
     const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
-
     const headers = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
     let cfg = {}, links = [], taps = 0, timer = null, editId = null;
 
@@ -102,10 +101,12 @@
       if (taps >= 5) { taps = 0; document.getElementById('pin-field').value = ''; document.getElementById('pin-modal').classList.add('active'); setTimeout(() => document.getElementById('pin-field').focus(), 100); }
       else timer = setTimeout(() => taps = 0, 1500);
     }
+
     function verifyPin() {
       if (document.getElementById('pin-field').value.trim() === String(cfg.admin_pin || '1234')) { closeModal('pin-modal'); openAdmin(); }
       else { alert('PIN incorrecto'); document.getElementById('pin-field').value = ''; }
     }
+
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
     async function loadData() {
@@ -135,12 +136,7 @@
         const img = l.icon && (l.icon.startsWith('http') || l.icon.startsWith('data:image') || l.icon.endsWith('.png'));
         const ico = img ? `<img src="${l.icon}" class="link-icon" />` : `<div class="link-icon">${l.icon || '🔗'}</div>`;
         box.innerHTML += `<a href="${cleanUrl}" target="_blank" rel="noopener" class="link-card">${ico}<span class="link-title">${l.title}</span></a>`;
-        adm.innerHTML += `<div class="admin-link-item"><span>${l.title}</span><div style="display:flex;gap:4px">
-          <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="editLink(${i})">✏️</button>
-          <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},-1)">↑</button>
-          <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},1)">↓</button>
-          <button class="btn btn-danger" onclick="delLink(${l.id})">Borrar</button>
-        </div></div>`;
+        adm.innerHTML += `<div class="admin-link-item"><span>${l.title}</span><div style="display:flex;gap:4px"><button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="editLink(${i})">✏️</button><button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},-1)">↑</button><button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},1)">↓</button><button class="btn btn-danger" onclick="delLink(${l.id})">Borrar</button></div></div>`;
       });
     }
 
@@ -203,7 +199,11 @@
     function upImg(e, id) {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0, 160, 160); document.getElementById(id).value = c.toDataURL('image/webp', 0.8); }; img.src = ev.target.result; };
-r.readAsDataURL(f);
-}
-loadData();
+      r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0, 160, 160); document.getElementById(id).value = c.toDataURL('image/webp', 0.8); }; img.src = ev.target.result; };
+      r.readAsDataURL(f);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

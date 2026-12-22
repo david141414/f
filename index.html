@@ -11,15 +11,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: radial-gradient(circle at top, #0b4f3e 0%, var(--bg) 75%); background-color: var(--bg); color: var(--txt); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2.5rem 1rem; }
     .container { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
-    .profile { text-align: center; user-select: none; }
-    .avatar { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 3px solid var(--acc); box-shadow: 0 6px 20px rgba(0,0,0,.45); margin-bottom: .8rem; background: var(--card); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
-    .avatar:active { transform: scale(.93); }
-    .brand-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -.5px; }
-    .brand-title span { color: var(--acc); }
-    .brand-title b { color: #38bdf8; }
-    .profile p { font-size: .92rem; opacity: .85; margin-top: .3rem; }
+    .profile { text-align: center; user-select: none; width: 100%; }
+    .banner-logo { max-width: 310px; width: 92%; height: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+    .banner-logo:active { transform: scale(.96); }
+    .profile p { font-size: .95rem; opacity: .85; margin-top: .4rem; }
     .links-list { width: 100%; display: flex; flex-direction: column; gap: .9rem; }
-    .link-card { display: flex; align-items: center; gap: 1rem; background: var(--card); color: var(--txt); text-decoration: none; padding: .85rem 1.1rem; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: transform .15s, border-color .2s, background .2s; }
+    .link-card { display: flex; align-items: center; gap: 1rem; background: var(--card); color: var(--txt); text-decoration: none; padding: .85rem 1.1rem; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: transform .15s, border-color .2s; }
     .link-card:hover { transform: translateY(-2px); border-color: var(--acc); filter: brightness(1.12); }
     .link-icon { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.25); border: 1px solid rgba(212,175,55,.25); font-size: 1.35rem; }
     .link-title { font-weight: 600; font-size: 1rem; flex-grow: 1; }
@@ -44,10 +41,11 @@
   </style>
 </head>
 <body>
-  <div class="profile">
-  <img src="banner.png" alt="fernandez.click" onclick="handleTap()" style="max-width:300px;width:90%;height:auto;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;" />
-  <p id="view-bio"></p>
-</div>
+  <div class="container">
+    <div class="profile">
+      <img id="view-banner" class="banner-logo" src="banner.png" alt="fernandez.click" onclick="handleTap()" />
+      <p id="view-bio"></p>
+    </div>
     <div id="links-container" class="links-list"><p style="text-align:center;opacity:.6">Cargando enlaces...</p></div>
   </div>
 
@@ -68,9 +66,8 @@
       <div class="admin-header"><h2 style="color:var(--acc)">Panel fernandez.click</h2><button class="btn btn-close" onclick="closeModal('admin-modal')">Cerrar</button></div>
       <div class="admin-section">
         <h3>1. Perfil, Colores y PIN</h3>
-        <label>Título <input type="text" id="in-title" /></label>
-        <label>Descripción <input type="text" id="in-bio" /></label>
-        <label>Logo central (archivo o URL) <input type="text" id="in-avatar" /><input type="file" accept="image/*" onchange="upImg(event,'in-avatar')" /></label>
+        <label>Descripción bajo el logo <input type="text" id="in-bio" /></label>
+        <label>Imagen del logo (archivo o URL) <input type="text" id="in-avatar" /><input type="file" accept="image/*" onchange="upImg(event,'in-avatar')" /></label>
         <div class="row"><label>Fondo <input type="color" id="in-bg" /></label><label>Tarjetas <input type="color" id="in-card" /></label></div>
         <label>PIN (inicial 1234) <input type="text" id="in-pin" maxlength="8" /></label>
         <button class="btn btn-gold" id="btn-save" onclick="saveCfg()">Guardar perfil</button>
@@ -93,7 +90,8 @@
     // PEGA AQUÍ TUS CLAVES DE SUPABASE (Project Settings > API)
 const SUPABASE_URL = 'https://ihclmujluncxhamwitke.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let cfg = {}, links = [], taps = 0, timer = null;
 
     function handleTap() {
@@ -114,10 +112,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
     function render() {
       document.documentElement.style.setProperty('--bg', cfg.bg_color || '#062b22');
       document.documentElement.style.setProperty('--card', cfg.card_color || '#0e4738');
-      const t = cfg.title || 'fernandez.click';
-      document.getElementById('view-title').innerHTML = t === 'fernandez.click' ? 'fernandez<span>.</span><b>click</b>' : t;
       document.getElementById('view-bio').textContent = cfg.bio || '';
-      if (cfg.avatar) document.getElementById('view-avatar').src = cfg.avatar;
+      if (cfg.avatar && cfg.avatar !== 'logo.png') document.getElementById('view-banner').src = cfg.avatar;
 
       const box = document.getElementById('links-container'), adm = document.getElementById('admin-links-list');
       box.innerHTML = links.length ? '' : '<p style="text-align:center;opacity:.65;font-size:.9rem">Toca 5 veces el logo superior para añadir enlaces.</p>';
@@ -130,7 +126,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
       });
     }
     function openAdmin() {
-      ['title','bio','avatar'].forEach(k => document.getElementById('in-'+k).value = cfg[k] || '');
+      document.getElementById('in-bio').value = cfg.bio || '';
+      document.getElementById('in-avatar').value = cfg.avatar === 'logo.png' ? 'banner.png' : (cfg.avatar || 'banner.png');
       document.getElementById('in-bg').value = cfg.bg_color || '#062b22';
       document.getElementById('in-card').value = cfg.card_color || '#0e4738';
       document.getElementById('in-pin').value = cfg.admin_pin || '1234';
@@ -138,7 +135,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
     }
     async function saveCfg() {
       const b = document.getElementById('btn-save'); b.textContent = 'Guardando...';
-      await db.from('site_config').update({ title: document.getElementById('in-title').value, bio: document.getElementById('in-bio').value, avatar: document.getElementById('in-avatar').value, bg_color: document.getElementById('in-bg').value, card_color: document.getElementById('in-card').value, admin_pin: document.getElementById('in-pin').value.trim() || '1234' }).eq('id', 1);
+      await db.from('site_config').update({ bio: document.getElementById('in-bio').value, avatar: document.getElementById('in-avatar').value, bg_color: document.getElementById('in-bg').value, card_color: document.getElementById('in-card').value, admin_pin: document.getElementById('in-pin').value.trim() || '1234' }).eq('id', 1);
       b.textContent = '¡Guardado!'; setTimeout(() => b.textContent = 'Guardar perfil', 1500); loadData();
     }
     async function addLink() {

@@ -146,10 +146,14 @@ const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
       b.textContent = '¡Guardado!'; setTimeout(() => b.textContent = 'Guardar perfil', 1500); loadData();
     }
     async function addLink() {
-      const title = document.getElementById('new-title').value.trim(), url = document.getElementById('new-url').value.trim(), icon = document.getElementById('new-icon').value.trim() || '🔗';
+      const title = document.getElementById('new-title').value.trim();
+      let url = document.getElementById('new-url').value.trim();
+      const icon = document.getElementById('new-icon').value.trim() || '🔗';
       if (!title || !url) return alert('Escribe nombre y URL.');
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
       await fetch(SB_URL + '/rest/v1/site_links', { method: 'POST', headers, body: JSON.stringify({ title, url, icon, position: links.length }) });
-      ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = ''); loadData();
+      ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = '');
+      loadData();
     }
     async function delLink(id) { await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + id, { method: 'DELETE', headers }); loadData(); }
     async function moveLink(i, d) {

@@ -72,11 +72,14 @@
         <button class="btn btn-gold" id="btn-save" onclick="saveCfg()">Guardar perfil</button>
       </div>
       <div class="admin-section">
-        <h3>2. Añadir Nuevo Enlace</h3>
+        <h3 id="form-link-title">2. Añadir Nuevo Enlace</h3>
         <label>Nombre <input type="text" id="new-title" placeholder="Ej: Porra Peña Sevilla" /></label>
         <label>Enlace (URL) <input type="url" id="new-url" placeholder="https://fernandez.click" /></label>
         <label>Emoji, URL logo o subir imagen <input type="text" id="new-icon" placeholder="⚽ o subir foto" /><input type="file" accept="image/*" onchange="upImg(event,'new-icon')" /></label>
-        <button class="btn btn-blue" onclick="addLink()">+ Añadir enlace</button>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-blue" id="btn-save-link" style="flex:1" onclick="saveLink()">+ Añadir enlace</button>
+          <button class="btn btn-close" id="btn-cancel-edit" style="display:none" onclick="resetLinkForm()">Cancelar</button>
+        </div>
       </div>
       <div class="admin-section">
         <h3>3. Enlaces Activos</h3>
@@ -85,12 +88,14 @@
     </div>
   </div>
 
-    <script>
-    // PEGA AQUÍ TUS CLAVES DE SUPABASE (Project Settings > API)
-const SB_URL = 'https://ihclmujluncxhamwitke.supabase.co';
-const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
+  <script>
+    const SB_URL = 'https://supabase.co';
+    const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
+
     const headers = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
-    let cfg = {}, links = [], taps = 0, timer = null;
+    let cfg = {}, links = [], taps = 0, timer = null, editId = null;
+
+    function fixUrl(u) { return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
 
     function handleTap() {
       taps++; clearTimeout(timer);
@@ -115,6 +120,7 @@ const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
       } catch (e) { console.error(e); }
       render();
     }
+
     function render() {
       document.documentElement.style.setProperty('--bg', cfg.bg_color || '#062b22');
       document.documentElement.style.setProperty('--card', cfg.card_color || '#0e4738');
@@ -125,12 +131,19 @@ const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
       box.innerHTML = links.length ? '' : '<p style="text-align:center;opacity:.65;font-size:.9rem">Toca 5 veces el logo superior para añadir enlaces.</p>';
       adm.innerHTML = '';
       links.forEach((l, i) => {
+        const cleanUrl = fixUrl(l.url);
         const img = l.icon && (l.icon.startsWith('http') || l.icon.startsWith('data:image') || l.icon.endsWith('.png'));
         const ico = img ? `<img src="${l.icon}" class="link-icon" />` : `<div class="link-icon">${l.icon || '🔗'}</div>`;
-        box.innerHTML += `<a href="${l.url}" target="_blank" rel="noopener" class="link-card">${ico}<span class="link-title">${l.title}</span></a>`;
-        adm.innerHTML += `<div class="admin-link-item"><span>${l.title}</span><div style="display:flex;gap:4px"><button class="btn btn-close" style="padding:.25rem .5rem;font-size:.75rem" onclick="moveLink(${i},-1)">↑</button><button class="btn btn-close" style="padding:.25rem .5rem;font-size:.75rem" onclick="moveLink(${i},1)">↓</button><button class="btn btn-danger" onclick="delLink(${l.id})">Borrar</button></div></div>`;
+        box.innerHTML += `<a href="${cleanUrl}" target="_blank" rel="noopener" class="link-card">${ico}<span class="link-title">${l.title}</span></a>`;
+        adm.innerHTML += `<div class="admin-link-item"><span>${l.title}</span><div style="display:flex;gap:4px">
+          <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="editLink(${i})">✏️</button>
+          <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},-1)">↑</button>
+          <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},1)">↓</button>
+          <button class="btn btn-danger" onclick="delLink(${l.id})">Borrar</button>
+        </div></div>`;
       });
     }
+
     function openAdmin() {
       document.getElementById('in-bio').value = cfg.bio || '';
       document.getElementById('in-avatar').value = cfg.avatar === 'logo.png' ? 'banner.png' : (cfg.avatar || 'banner.png');
@@ -139,23 +152,45 @@ const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
       document.getElementById('in-pin').value = cfg.admin_pin || '1234';
       document.getElementById('admin-modal').classList.add('active');
     }
+
     async function saveCfg() {
       const b = document.getElementById('btn-save'); b.textContent = 'Guardando...';
       const body = JSON.stringify({ bio: document.getElementById('in-bio').value, avatar: document.getElementById('in-avatar').value, bg_color: document.getElementById('in-bg').value, card_color: document.getElementById('in-card').value, admin_pin: document.getElementById('in-pin').value.trim() || '1234' });
       await fetch(SB_URL + '/rest/v1/site_config?id=eq.1', { method: 'PATCH', headers, body });
       b.textContent = '¡Guardado!'; setTimeout(() => b.textContent = 'Guardar perfil', 1500); loadData();
     }
-    async function addLink() {
+
+    function editLink(i) {
+      const l = links[i]; editId = l.id;
+      document.getElementById('new-title').value = l.title;
+      document.getElementById('new-url').value = l.url;
+      document.getElementById('new-icon').value = l.icon || '';
+      document.getElementById('form-link-title').textContent = '2. Editando Enlace';
+      document.getElementById('btn-save-link').textContent = 'Guardar cambios';
+      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+    }
+
+    function resetLinkForm() {
+      editId = null;
+      ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('form-link-title').textContent = '2. Añadir Nuevo Enlace';
+      document.getElementById('btn-save-link').textContent = '+ Añadir enlace';
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+    }
+
+    async function saveLink() {
       const title = document.getElementById('new-title').value.trim();
       let url = document.getElementById('new-url').value.trim();
       const icon = document.getElementById('new-icon').value.trim() || '🔗';
       if (!title || !url) return alert('Escribe nombre y URL.');
-      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-      await fetch(SB_URL + '/rest/v1/site_links', { method: 'POST', headers, body: JSON.stringify({ title, url, icon, position: links.length }) });
-      ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = '');
-      loadData();
+      url = fixUrl(url);
+      if (editId) await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + editId, { method: 'PATCH', headers, body: JSON.stringify({ title, url, icon }) });
+      else await fetch(SB_URL + '/rest/v1/site_links', { method: 'POST', headers, body: JSON.stringify({ title, url, icon, position: links.length }) });
+      resetLinkForm(); loadData();
     }
-    async function delLink(id) { await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + id, { method: 'DELETE', headers }); loadData(); }
+
+    async function delLink(id) { if (editId === id) resetLinkForm(); await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + id, { method: 'DELETE', headers }); loadData(); }
+
     async function moveLink(i, d) {
       const t = i + d; if (t < 0 || t >= links.length) return;
       await Promise.all([
@@ -164,13 +199,11 @@ const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
       ]);
       loadData();
     }
+
     function upImg(e, id) {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0, 160, 160); document.getElementById(id).value = c.toDataURL('image/webp', 0.8); }; img.src = ev.target.result; };
-      r.readAsDataURL(f);
-    }
-    loadData();
-  </script>
-</body>
-</html>
+r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0, 160, 160); document.getElementById(id).value = c.toDataURL('image/webp', 0.8); }; img.src = ev.target.result; };
+r.readAsDataURL(f);
+}
+loadData();

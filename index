@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fernandez.click</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root { --bg: #062b22; --card: #0e4738; --acc: #d4af37; --blue: #2176ae; --txt: #ffffff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top, #0b4f3e 0%, var(--bg) 75%); background-color: var(--bg); color: var(--txt); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2.5rem 1rem; }
+    .container { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+    .profile { text-align: center; user-select: none; }
+    .avatar { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 3px solid var(--acc); box-shadow: 0 6px 20px rgba(0,0,0,.45); margin-bottom: .8rem; background: var(--card); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+    .avatar:active { transform: scale(.93); }
+    .brand-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -.5px; }
+    .brand-title span { color: var(--acc); }
+    .brand-title b { color: #38bdf8; }
+    .profile p { font-size: .92rem; opacity: .85; margin-top: .3rem; }
+    .links-list { width: 100%; display: flex; flex-direction: column; gap: .9rem; }
+    .link-card { display: flex; align-items: center; gap: 1rem; background: var(--card); color: var(--txt); text-decoration: none; padding: .85rem 1.1rem; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: transform .15s, border-color .2s, background .2s; }
+    .link-card:hover { transform: translateY(-2px); border-color: var(--acc); filter: brightness(1.12); }
+    .link-icon { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.25); border: 1px solid rgba(212,175,55,.25); font-size: 1.35rem; }
+    .link-title { font-weight: 600; font-size: 1rem; flex-grow: 1; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2,18,14,.88); backdrop-filter: blur(6px); z-index: 100; overflow-y: auto; padding: 1.5rem 1rem; justify-content: center; align-items: flex-start; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #0a382c; color: #fff; width: 100%; max-width: 480px; border-radius: 16px; padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--acc); margin: auto 0; }
+    .pin-box { max-width: 310px; text-align: center; }
+    .pin-input { font-size: 1.5rem; letter-spacing: .4rem; text-align: center; padding: .65rem; border-radius: 10px; border: 1px solid var(--acc); background: #05221b; color: #fff; width: 100%; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; }
+    .admin-section { background: #05221b; padding: 1rem; border-radius: 12px; display: flex; flex-direction: column; gap: .7rem; border: 1px solid rgba(212,175,55,.2); }
+    .admin-section h3 { font-size: .95rem; color: var(--acc); }
+    label { font-size: .8rem; opacity: .9; display: flex; flex-direction: column; gap: .3rem; }
+    input[type="text"], input[type="url"], input[type="password"] { padding: .6rem; border-radius: 8px; border: 1px solid #185c4a; background: #0a382c; color: #fff; width: 100%; }
+    input[type="color"] { width: 100%; height: 36px; border: none; border-radius: 6px; cursor: pointer; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .btn { padding: .65rem 1rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: .9rem; }
+    .btn-gold { background: var(--acc); color: #05221b; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; padding: .3rem .6rem; font-size: .75rem; }
+    .btn-close { background: #185c4a; color: #fff; }
+    .admin-link-item { display: flex; justify-content: space-between; align-items: center; background: #0a382c; padding: .5rem .75rem; border-radius: 8px; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="profile">
+      <img id="view-avatar" class="avatar" src="logo.png" alt="fernandez.click" onclick="handleTap()" />
+      <img src="banner.png" alt="fernandez.click" style="max-width:260px;height:auto;margin-top:.25rem;" />
+      <p id="view-bio"></p>
+    </div>
+    <div id="links-container" class="links-list"><p style="text-align:center;opacity:.6">Cargando enlaces...</p></div>
+  </div>
+
+  <div id="pin-modal" class="modal-overlay">
+    <div class="modal-box pin-box">
+      <h3 style="color:var(--acc)">Acceso Administrador</h3>
+      <p style="font-size:.85rem;opacity:.85">Introduce tu PIN secreto</p>
+      <input type="password" id="pin-field" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter')verifyPin()" />
+      <div class="row">
+        <button class="btn btn-close" onclick="closeModal('pin-modal')">Cancelar</button>
+        <button class="btn btn-gold" onclick="verifyPin()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="admin-header"><h2 style="color:var(--acc)">Panel fernandez.click</h2><button class="btn btn-close" onclick="closeModal('admin-modal')">Cerrar</button></div>
+      <div class="admin-section">
+        <h3>1. Perfil, Colores y PIN</h3>
+        <label>Título <input type="text" id="in-title" /></label>
+        <label>Descripción <input type="text" id="in-bio" /></label>
+        <label>Logo central (archivo o URL) <input type="text" id="in-avatar" /><input type="file" accept="image/*" onchange="upImg(event,'in-avatar')" /></label>
+        <div class="row"><label>Fondo <input type="color" id="in-bg" /></label><label>Tarjetas <input type="color" id="in-card" /></label></div>
+        <label>PIN (inicial 1234) <input type="text" id="in-pin" maxlength="8" /></label>
+        <button class="btn btn-gold" id="btn-save" onclick="saveCfg()">Guardar perfil</button>
+      </div>
+      <div class="admin-section">
+        <h3>2. Añadir Nuevo Enlace</h3>
+        <label>Nombre <input type="text" id="new-title" placeholder="Ej: Porra Peña Sevilla" /></label>
+        <label>Enlace (URL) <input type="url" id="new-url" placeholder="https://fernandez.click" /></label>
+        <label>Emoji, URL logo o subir imagen <input type="text" id="new-icon" placeholder="⚽ o subir foto" /><input type="file" accept="image/*" onchange="upImg(event,'new-icon')" /></label>
+        <button class="btn btn-blue" onclick="addLink()">+ Añadir enlace</button>
+      </div>
+      <div class="admin-section">
+        <h3>3. Enlaces Activos</h3>
+        <div id="admin-links-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ TUS CLAVES DE SUPABASE (Project Settings > API)
+    const SUPABASE_URL = 'TU_SUPABASE_URL';
+    const SUPABASE_KEY = 'TU_SUPABASE_ANON_KEY';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let cfg = {}, links = [], taps = 0, timer = null;
+
+    function handleTap() {
+      taps++; clearTimeout(timer);
+      if (taps >= 5) { taps = 0; document.getElementById('pin-field').value = ''; document.getElementById('pin-modal').classList.add('active'); setTimeout(() => document.getElementById('pin-field').focus(), 100); }
+      else timer = setTimeout(() => taps = 0, 1500);
+    }
+    function verifyPin() {
+      if (document.getElementById('pin-field').value.trim() === String(cfg.admin_pin || '1234')) { closeModal('pin-modal'); openAdmin(); }
+      else { alert('PIN incorrecto'); document.getElementById('pin-field').value = ''; }
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    async function loadData() {
+      const [c, l] = await Promise.all([db.from('site_config').select('*').eq('id', 1).single(), db.from('site_links').select('*').order('position').order('id')]);
+      if (c.data) cfg = c.data; if (l.data) links = l.data; render();
+    }
+    function render() {
+      document.documentElement.style.setProperty('--bg', cfg.bg_color || '#062b22');
+      document.documentElement.style.setProperty('--card', cfg.card_color || '#0e4738');
+      const t = cfg.title || 'fernandez.click';
+      document.getElementById('view-title').innerHTML = t === 'fernandez.click' ? 'fernandez<span>.</span><b>click</b>' : t;
+      document.getElementById('view-bio').textContent = cfg.bio || '';
+      if (cfg.avatar) document.getElementById('view-avatar').src = cfg.avatar;
+
+      const box = document.getElementById('links-container'), adm = document.getElementById('admin-links-list');
+      box.innerHTML = links.length ? '' : '<p style="text-align:center;opacity:.65;font-size:.9rem">Toca 5 veces el logo superior para añadir enlaces.</p>';
+      adm.innerHTML = '';
+      links.forEach((l, i) => {
+        const img = l.icon && (l.icon.startsWith('http') || l.icon.startsWith('data:image') || l.icon.endsWith('.png'));
+        const ico = img ? `<img src="${l.icon}" class="link-icon" />` : `<div class="link-icon">${l.icon || '🔗'}</div>`;
+        box.innerHTML += `<a href="${l.url}" target="_blank" rel="noopener" class="link-card">${ico}<span class="link-title">${l.title}</span></a>`;
+        adm.innerHTML += `<div class="admin-link-item"><span>${l.title}</span><div style="display:flex;gap:4px"><button class="btn btn-close" style="padding:.25rem .5rem;font-size:.75rem" onclick="moveLink(${i},-1)">↑</button><button class="btn btn-close" style="padding:.25rem .5rem;font-size:.75rem" onclick="moveLink(${i},1)">↓</button><button class="btn btn-danger" onclick="delLink(${l.id})">Borrar</button></div></div>`;
+      });
+    }
+    function openAdmin() {
+      ['title','bio','avatar'].forEach(k => document.getElementById('in-'+k).value = cfg[k] || '');
+      document.getElementById('in-bg').value = cfg.bg_color || '#062b22';
+      document.getElementById('in-card').value = cfg.card_color || '#0e4738';
+      document.getElementById('in-pin').value = cfg.admin_pin || '1234';
+      document.getElementById('admin-modal').classList.add('active');
+    }
+    async function saveCfg() {
+      const b = document.getElementById('btn-save'); b.textContent = 'Guardando...';
+      await db.from('site_config').update({ title: document.getElementById('in-title').value, bio: document.getElementById('in-bio').value, avatar: document.getElementById('in-avatar').value, bg_color: document.getElementById('in-bg').value, card_color: document.getElementById('in-card').value, admin_pin: document.getElementById('in-pin').value.trim() || '1234' }).eq('id', 1);
+      b.textContent = '¡Guardado!'; setTimeout(() => b.textContent = 'Guardar perfil', 1500); loadData();
+    }
+    async function addLink() {
+      const title = document.getElementById('new-title').value.trim(), url = document.getElementById('new-url').value.trim(), icon = document.getElementById('new-icon').value.trim() || '🔗';
+      if (!title || !url) return alert('Escribe nombre y URL.');
+      await db.from('site_links').insert([{ title, url, icon, position: links.length }]);
+      ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = ''); loadData();
+    }
+    async function delLink(id) { await db.from('site_links').delete().eq('id', id); loadData(); }
+    async function moveLink(i, d) {
+      const t = i + d; if (t < 0 || t >= links.length) return;
+      await Promise.all([db.from('site_links').update({ position: t }).eq('id', links[i].id), db.from('site_links').update({ position: i }).eq('id', links[t].id)]);
+      loadData();
+    }
+    function upImg(e, id) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0, 160, 160); document.getElementById(id).value = c.toDataURL('image/webp', 0.8); }; img.src = ev.target.result; };
+      r.readAsDataURL(f);
+    }
+    loadData();
+  </script>
+</body>
+</html>

@@ -89,12 +89,12 @@
     </div>
   </div>
 
-  <script>
+    <script>
     // PEGA AQUÍ TUS CLAVES DE SUPABASE (Project Settings > API)
-const SUPABASE_URL = 'https://ihclmujluncxhamwitke.supabase.co';
+  const SUPABASE_URL = 'https://ihclmujluncxhamwitke.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const headers = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
     let cfg = {}, links = [], taps = 0, timer = null;
 
     function handleTap() {
@@ -109,8 +109,16 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
     async function loadData() {
-      const [c, l] = await Promise.all([db.from('site_config').select('*').eq('id', 1).single(), db.from('site_links').select('*').order('position').order('id')]);
-      if (c.data) cfg = c.data; if (l.data) links = l.data; render();
+      try {
+        const [cRes, lRes] = await Promise.all([
+          fetch(SB_URL + '/rest/v1/site_config?id=eq.1&select=*', { headers }),
+          fetch(SB_URL + '/rest/v1/site_links?select=*&order=position.asc,id.asc', { headers })
+        ]);
+        const cData = await cRes.json(), lData = await lRes.json();
+        if (Array.isArray(cData) && cData[0]) cfg = cData[0];
+        if (Array.isArray(lData)) links = lData;
+      } catch (e) { console.error(e); }
+      render();
     }
     function render() {
       document.documentElement.style.setProperty('--bg', cfg.bg_color || '#062b22');
@@ -138,19 +146,23 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
     }
     async function saveCfg() {
       const b = document.getElementById('btn-save'); b.textContent = 'Guardando...';
-      await db.from('site_config').update({ bio: document.getElementById('in-bio').value, avatar: document.getElementById('in-avatar').value, bg_color: document.getElementById('in-bg').value, card_color: document.getElementById('in-card').value, admin_pin: document.getElementById('in-pin').value.trim() || '1234' }).eq('id', 1);
+      const body = JSON.stringify({ bio: document.getElementById('in-bio').value, avatar: document.getElementById('in-avatar').value, bg_color: document.getElementById('in-bg').value, card_color: document.getElementById('in-card').value, admin_pin: document.getElementById('in-pin').value.trim() || '1234' });
+      await fetch(SB_URL + '/rest/v1/site_config?id=eq.1', { method: 'PATCH', headers, body });
       b.textContent = '¡Guardado!'; setTimeout(() => b.textContent = 'Guardar perfil', 1500); loadData();
     }
     async function addLink() {
       const title = document.getElementById('new-title').value.trim(), url = document.getElementById('new-url').value.trim(), icon = document.getElementById('new-icon').value.trim() || '🔗';
       if (!title || !url) return alert('Escribe nombre y URL.');
-      await db.from('site_links').insert([{ title, url, icon, position: links.length }]);
+      await fetch(SB_URL + '/rest/v1/site_links', { method: 'POST', headers, body: JSON.stringify({ title, url, icon, position: links.length }) });
       ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = ''); loadData();
     }
-    async function delLink(id) { await db.from('site_links').delete().eq('id', id); loadData(); }
+    async function delLink(id) { await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + id, { method: 'DELETE', headers }); loadData(); }
     async function moveLink(i, d) {
       const t = i + d; if (t < 0 || t >= links.length) return;
-      await Promise.all([db.from('site_links').update({ position: t }).eq('id', links[i].id), db.from('site_links').update({ position: i }).eq('id', links[t].id)]);
+      await Promise.all([
+        fetch(SB_URL + '/rest/v1/site_links?id=eq.' + links[i].id, { method: 'PATCH', headers, body: JSON.stringify({ position: t }) }),
+        fetch(SB_URL + '/rest/v1/site_links?id=eq.' + links[t].id, { method: 'PATCH', headers, body: JSON.stringify({ position: i }) })
+      ]);
       loadData();
     }
     function upImg(e, id) {

@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Felicitaciones — Navidad, Nochevieja, Año Nuevo y Reyes</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --panel: #ffffff;
+      --ink: #1f1d1a;
+      --muted: #5c564e;
+      --border: #dfd8cc;
+      --accent: #7f1d1d;
+      --accent-hover: #631616;
+      --gold: #b48a3e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: #1b1714;
+      color: #f6ead2;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--gold);
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.4px;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: #d6c8ad;
+    }
+    .app {
+      max-width: 1220px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      font-weight: 700;
+      margin: 14px 0 8px;
+      border-bottom: 1px solid #eee7da;
+      padding-bottom: 4px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+      color: #2e2a25;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cfc6b8;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fffdfb;
+      color: var(--ink);
+    }
+    textarea {
+      resize: vertical;
+      line-height: 1.45;
+    }
+    #mainMsgInput {
+      min-height: 130px;
+      font-size: 15.5px;
+    }
+    #waTextInput {
+      min-height: 115px;
+      font-size: 14.5px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .chip {
+      border: 1px solid #cfc6b8;
+      background: #faf7f2;
+      color: #2d2924;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--gold); }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-wa {
+      background: #1f8b4c;
+      color: #fff;
+    }
+    .btn-wa:hover { background: #176d3b; }
+    .btn-secondary {
+      background: #efeae0;
+      color: #2d2924;
+      border: 1px solid #d7cebf;
+    }
+    .btn-secondary:hover { background: #e5dfd3; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    canvas#cardCanvas {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.22);
+      background: #200a0d;
+    }
+    canvas#cardCanvas.ratio-square {
+      max-width: 520px;
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .toggle-row input { width: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Generador de Felicitaciones</h1>
+    <p>Nochebuena · Navidad · Nochevieja · Año Nuevo · Reyes Magos (Estado 9:16 y Cuadrada 1:1)</p>
+  </header>
+
+  <main class="app">
+    <section class="panel">
+      <div class="section-title">1. Ocasión y formato</div>
+      <div class="chips" id="occasionChips">
+        <button class="chip" data-occasion="nochebuena">Nochebuena</button>
+        <button class="chip active" data-occasion="navidad">Navidad</button>
+        <button class="chip" data-occasion="nochevieja">Nochevieja</button>
+        <button class="chip" data-occasion="anonuevo">Año Nuevo</button>
+        <button class="chip" data-occasion="reyes">Reyes Magos</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="formatSelect">Formato de imagen</label>
+          <select id="formatSelect">
+            <option value="9:16" selected>Estado WhatsApp (9:16)</option>
+            <option value="1:1">Cuadrada (1:1)</option>
+          </select>
+        </div>
+        <div>
+          <label for="themeSelect">Tema visual</label>
+          <select id="themeSelect">
+            <option value="burgundy">Burdeos y Oro clásico</option>
+            <option value="navy">Azul Noche y Dorado</option>
+            <option value="ivory">Marfil y Carmesí</option>
+            <option value="forest">Verde Abeto y Oro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="motifSelect">Motivo ilustrado</label>
+          <select id="motifSelect"></select>
+        </div>
+        <div>
+          <label for="toneSelect">Tono / categoría</label>
+          <select id="toneSelect">
+            <option value="politica_fuerte" selected>Política (celebración / sin filtros)</option>
+            <option value="politica_sutil">Política (sutil / irónico)</option>
+            <option value="informal_amigos">Informal (amigos / grupos)</option>
+            <option value="informal_familia">Informal (familia)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="frameToggle" checked />
+        <label for="frameToggle" style="margin:0; font-weight:500;">Mostrar marco ornamental clásico</label>
+      </div>
+
+      <div class="section-title">2. Textos de la tarjeta</div>
+      <div class="row">
+        <div>
+          <label for="titleInput">Título principal</label>
+          <input type="text" id="titleInput" value="¡Feliz Navidad!" />
+        </div>
+        <div>
+          <label for="recipientInput">Para (opcional)</label>
+          <input type="text" id="recipientInput" placeholder="Ej: Familia, grupo..." />
+        </div>
+      </div>
+
+      <label for="subtitleInput">Subtítulo (editable)</label>
+      <input type="text" id="subtitleInput" value="Natividad de Nuestro Señor" />
+
+      <label for="mainMsgInput">Mensaje principal (tamaño amplio para editar)</label>
+      <textarea id="mainMsgInput" rows="5"></textarea>
+      <div class="actions" style="margin-top:8px;">
+        <button class="btn btn-secondary" id="nextPhraseBtn" type="button">↻ Otra frase sugerida</button>
+      </div>
+
+      <label for="smallNoteInput">Frase pequeña sobre la firma (déjala vacía para ocultarla)</label>
+      <input type="text" id="smallNoteInput" value="Con los mejores deseos para estas fiestas" />
+
+      <label for="signatureInput">Firma (opcional)</label>
+      <input type="text" id="signatureInput" placeholder="Ej: De parte de Juan" />
+
+      <div class="section-title">3. Texto para enviar por WhatsApp</div>
+      <textarea id="waTextInput" rows="5"></textarea>
+      <div class="actions" style="margin-top:8px;">
+        <button class="btn btn-secondary" id="regenWaBtn" type="button">↻ Regenerar texto</button>
+        <button class="btn btn-secondary" id="copyWaBtn" type="button">📋 Copiar texto</button>
+        <button class="btn btn-wa" id="sendWaBtn" type="button">Enviar por WhatsApp</button>
+      </div>
+      <div class="hint" id="copyStatus"></div>
+    </section>
+
+    <section class="panel preview-wrap">
+      <canvas id="cardCanvas" width="1080" height="1920"></canvas>
+      <div class="actions" style="justify-content:center;">
+        <button class="btn btn-primary" id="downloadBtn" type="button">⬇ Descargar imagen PNG</button>
+      </div>
+      <div class="hint" style="text-align:center;">
+        La descarga guarda un PNG en alta resolución (1080×1920 en 9:16 o 1080×1080 en 1:1).<br />
+        Tipografías ampliadas para lectura rápida en móvil.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const OCCASIONS = {
+      nochebuena: {
+        title: "¡Feliz Nochebuena!",
+        subtitle: "Noche de Paz y Luz",
+        motifs: [
+          { id: "star_bethlehem", label: "Estrella de Belén" },
+          { id: "candle_classic", label: "Vela clásica navideña" },
+          { id: "cross_olive", label: "Cruz con ramas de olivo" }
+        ]
+      },
+      navidad: {
+        title: "¡Feliz Navidad!",
+        subtitle: "Natividad de Nuestro Señor",
+        motifs: [
+          { id: "nativity", label: "Nacimiento completo" },
+          { id: "manger", label: "Niño Jesús en el pesebre" },
+          { id: "cross_olive", label: "Cruz navideña con olivo" }
+        ]
+      },
+      nochevieja: {
+        title: "¡Feliz Nochevieja!",
+        subtitle: "Despedimos el año con gratitud",
+        motifs: [
+          { id: "glasses_toast", label: "Copas de brindis doradas" },
+          { id: "clock_midnight", label: "Reloj de las 12 campanadas" },
+          { id: "fireworks", label: "Fuegos artificiales clásicos" }
+        ]
+      },
+      anonuevo: {
+        title: "¡Feliz Año Nuevo 2027!",
+        subtitle: "Salud, fuerza y esperanza",
+        motifs: [
+          { id: "sunrise_cross", label: "Amanecer y cruz dorada" },
+          { id: "fireworks", label: "Estallido dorado 2027" },
+          { id: "glasses_toast", label: "Brindis de Año Nuevo" }
+        ]
+      },
+      reyes: {
+        title: "¡Felices Reyes Magos!",
+        subtitle: "Oro, incienso y mirra",
+        motifs: [
+          { id: "crowns", label: "Corona real dorada" },
+          { id: "three_kings", label: "Tres Reyes bajo la estrella" },
+          { id: "gifts_chest", label: "Cofres reales" }
+        ]
+      }
+    };
+
+    const PHRASES = {
+      nochebuena: {
+        politica_fuerte: [
+          "¡Feliz Nochebuena! A más de uno se le atraganta el polvorón desde el 29N.",
+          "En Ferraz aún llaman al batacazo del 29N «descanso técnico». ¡Feliz Nochebuena!",
+          "La mejor luz de esta noche: se apaga la calefacción en Moncloa antes de entregar las llaves.",
+          "¡Feliz Nochebuena! Cena en paz y brindis por el cambio de ciclo."
+        ],
+        politica_sutil: [
+          "La Nochebuena trae paz y, por fin, un cambio de guion en el telediario.",
+          "Solo pedimos una cosa esta noche: que el turrón no cambie de opinión.",
+          "Que esta Nochebuena nos traiga mesa llena y más sentido común."
+        ],
+        informal_amigos: [
+          "¡Feliz Nochebuena! A cenar bien, reír fuerte y brindar sin prisa.",
+          "Hoy se deja el reloj en pausa y se disfruta la mesa. ¡Felices fiestas!",
+          "¡A por la Nochebuena! Buena comida, mejor compañía y cero dramas."
+        ],
+        informal_familia: [
+          "¡Feliz Nochebuena, familia! Salud, mesa llena y abrazos de los buenos.",
+          "Lo mejor de esta noche no cabe en paquetes: es teneros cerca.",
+          "Que la paz y la alegría se queden en casa todo el año. ¡Feliz Nochebuena!"
+        ]
+      },
+      navidad: {
+        politica_fuerte: [
+          "¡Feliz Navidad! El mejor regalo llegó el 29N: Moncloa en modo mudanza.",
+          "Adiós al rodillo social-comunista. ¡Brindis por el cambio de ciclo!",
+          "Que el Niño traiga salud y un pacto rápido entre PP y Vox.",
+          "El verdadero regalo llegó en noviembre: caja de cartón para el Falcon.",
+          "Menos manual de resistencia y más sentido común en el BOE. ¡Feliz Navidad!"
+        ],
+        politica_sutil: [
+          "¡Feliz Navidad! Que 2027 venga con menos sermones y más gestión.",
+          "En el portal hay este año más esperanza y menos ruido de moqueta.",
+          "Brindemos por una Navidad tranquila y un futuro con cabeza."
+        ],
+        informal_amigos: [
+          "¡Feliz Navidad! Seguimos sumando años, risas y buenos brindis.",
+          "Que no falte el humor, los reencuentros ni el buen turrón.",
+          "¡Felices fiestas! Desconecta un rato y disfruta los tuyos."
+        ],
+        informal_familia: [
+          "¡Feliz Navidad! Gracias por estar siempre ahí, en las buenas y en las malas.",
+          "Salud, hogar y mucho cariño para todos en este día especial.",
+          "Que el Niño Jesús bendiga nuestra casa hoy y siempre. ¡Feliz Navidad!"
+        ]
+      },
+      nochevieja: {
+        politica_fuerte: [
+          "Las doce campanadas van más rápidas que el pacto de PP y Vox. ¡Feliz Nochevieja!",
+          "Doce uvas que nos sienten mejor que la última legislatura. ¡A brindar!",
+          "No te atragantes riéndote de los que juraban quedarse hasta 2030.",
+          "Despedimos el año con resaca electoral y ganas de cambio real."
+        ],
+        politica_sutil: [
+          "¡Feliz Nochevieja! Por un año con menos promesas en diferido.",
+          "Despedimos 2026 con humor y un 2027 con más sentido común.",
+          "Que las uvas traigan buena suerte y decisiones rápidas."
+        ],
+        informal_amigos: [
+          "¡Feliz Nochevieja! A despedir el año por todo lo alto y sin mirar atrás.",
+          "Última noche de 2026: brindis arriba, móvil en modo fiesta y a disfrutar.",
+          "¡Que no se te atragante ninguna uva! Feliz salida y entrada de año."
+        ],
+        informal_familia: [
+          "¡Feliz Nochevieja, familia! Gracias por un año más juntos.",
+          "Despedimos el año con gratitud y salud para todos los de casa.",
+          "Que el cambio de año nos traiga paz, salud y muchas alegrías."
+        ]
+      },
+      anonuevo: {
+        politica_fuerte: [
+          "¡Feliz 2027! Que PP y Vox se pongan de acuerdo antes de que se enfríe el caldo.",
+          "Que el único «pacto de progreso» de 2027 sea el del sofá con la manta.",
+          "Año nuevo, ciclo nuevo y la esperanza de sacar España adelante.",
+          "¡Feliz Año Nuevo! Menos cuentos y más gestión en 2027."
+        ],
+        politica_sutil: [
+          "¡Feliz 2027! Salud, trabajo y un poco de calma en los titulares.",
+          "Que el nuevo año cumpla lo que el anterior solo prometió.",
+          "Por un 2027 con serenidad, acuerdos y buenas noticias."
+        ],
+        informal_amigos: [
+          "¡Feliz 2027! Salud, dinero, viajes y cero complicaciones.",
+          "Año nuevo, mismas ganas de reírnos y vernos más. ¡Feliz 2027!",
+          "Que lo bueno de 2026 se quede y lo demás se mejore. ¡Feliz Año!"
+        ],
+        informal_familia: [
+          "¡Feliz Año Nuevo 2027! Mucha salud y bendiciones para toda la familia.",
+          "Que este nuevo año llene nuestra casa de paz y buenos momentos.",
+          "Por un 2027 lleno de salud, unión y proyectos bonitos."
+        ]
+      },
+      reyes: {
+        politica_fuerte: [
+          "Oro, incienso, mirra… y un saco de carbón para los del sanchismo eterno.",
+          "El carbón se ha agotado: se lo llevó casi todo la ejecutiva socialista.",
+          "Queridos Reyes: dejad acuerdo y cintura política para PP y Vox.",
+          "Este 6 de enero tocan regalos de joyería y mucha hemeroteca."
+        ],
+        politica_sutil: [
+          "¡Felices Reyes! Que traigan ilusión, salud y un poco de sentido común.",
+          "Que sus Majestades repartan acierto y buenas decisiones este año.",
+          "A unos les toca oro y a otros toca repasar la hemeroteca. ¡Felices Reyes!"
+        ],
+        informal_amigos: [
+          "¡Felices Reyes! Que te traigan todo lo bueno y poco carbón.",
+          "A por el roscón y a disfrutar el último gran día de las fiestas.",
+          "Que no te toque el haba y sí muchas alegrías este año."
+        ],
+        informal_familia: [
+          "¡Felices Reyes Magos! Que la ilusión nunca falte en nuestra casa.",
+          "Salud, cariño y un buen trozo de roscón compartido en familia.",
+          "Que los Reyes dejen paz y bendiciones en cada hogar. ¡Felices Reyes!"
+        ]
+      }
+    };
+
+    const THEMES = {
+      burgundy: {
+        bgTop: "#3a0c13",
+        bgBottom: "#170508",
+        accent: "#e5c17b",
+        accentDark: "#b58b3d",
+        text: "#fff6e5",
+        muted: "#e6d2ae",
+        panel: "rgba(255, 240, 205, 0.06)"
+      },
+      navy: {
+        bgTop: "#10233f",
+        bgBottom: "#07101f",
+        accent: "#e9c983",
+        accentDark: "#b8903e",
+        text: "#f7f3e8",
+        muted: "#cdd7e6",
+        panel: "rgba(255, 255, 255, 0.05)"
+      },
+      ivory: {
+        bgTop: "#f7f1e3",
+        bgBottom: "#e8dcc4",
+        accent: "#8f1d24",
+        accentDark: "#b08435",
+        text: "#241914",
+        muted: "#5c493e",
+        panel: "rgba(143, 29, 36, 0.05)"
+      },
+      forest: {
+        bgTop: "#123024",
+        bgBottom: "#071811",
+        accent: "#e8c87e",
+        accentDark: "#b58e3f",
+        text: "#f8f3e6",
+        muted: "#c8dccf",
+        panel: "rgba(255, 243, 210, 0.06)"
+      }
+    };
+
+    const state = {
+      occasion: "navidad",
+      phraseIndex: 0
+    };
+
+    const els = {
+      occasionChips: document.querySelectorAll("#occasionChips .chip"),
+      formatSelect: document.getElementById("formatSelect"),
+      themeSelect: document.getElementById("themeSelect"),
+      motifSelect: document.getElementById("motifSelect"),
+      toneSelect: document.getElementById("toneSelect"),
+      frameToggle: document.getElementById("frameToggle"),
+      titleInput: document.getElementById("titleInput"),
+      recipientInput: document.getElementById("recipientInput"),
+      subtitleInput: document.getElementById("subtitleInput"),
+      mainMsgInput: document.getElementById("mainMsgInput"),
+      smallNoteInput: document.getElementById("smallNoteInput"),
+      signatureInput: document.getElementById("signatureInput"),
+      waTextInput: document.getElementById("waTextInput"),
+      nextPhraseBtn: document.getElementById("nextPhraseBtn"),
+      regenWaBtn: document.getElementById("regenWaBtn"),
+      copyWaBtn: document.getElementById("copyWaBtn"),
+      sendWaBtn: document.getElementById("sendWaBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      copyStatus: document.getElementById("copyStatus"),
+      canvas: document.getElementById("cardCanvas")
+    };
+
+    function populateMotifs() {
+      const motifs = OCCASIONS[state.occasion].motifs;
+      els.motifSelect.innerHTML = "";
+      motifs.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.label;
+        els.motifSelect.appendChild(opt);
+      });
+    }
+
+    function applySuggestedPhrase(resetIndex = false) {
+      if (resetIndex) state.phraseIndex = 0;
+      const list = PHRASES[state.occasion][els.toneSelect.value] || PHRASES.navidad.politica_fuerte;
+      const phrase = list[state.phraseIndex % list.length];
+      els.mainMsgInput.value = phrase;
+      syncWaText();
+      drawCard();
+    }
+
+    function syncWaText() {
+      const parts = [];
+      if (els.recipientInput.value.trim()) {
+        parts.push(`Para ${els.recipientInput.value.trim()}:`);
+      }
+      parts.push(`✨ ${els.titleInput.value.trim()}`);
+      if (els.mainMsgInput.value.trim()) {
+        parts.push(els.mainMsgInput.value.trim());
+      }
+      if (els.signatureInput.value.trim()) {
+        parts.push(`— ${els.signatureInput.value.trim()}`);
+      }
+      els.waTextInput.value = parts.join("\n\n");
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const paragraphs = text.split("\n");
+      const lines = [];
+      paragraphs.forEach((para) => {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) {
+          lines.push("");
+          return;
+        }
+        let line = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = line + " " + words[i];
+          if (ctx.measureText(test).width <= maxWidth) {
+            line = test;
+          } else {
+            lines.push(line);
+            line = words[i];
+          }
+        }
+        lines.push(line);
+      });
+      return lines;
+    }
+
+    function drawMotif(ctx, motif, cx, cy, size, theme) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Soft halo glow behind motif
+      const halo = ctx.createRadialGradient(0, 0, size * 0.08, 0, 0, size * 0.72);
+      halo.addColorStop(0, theme.accent + "44");
+      halo.addColorStop(1, theme.accent + "00");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = theme.accent;
+      ctx.fillStyle = theme.accent;
+      ctx.lineWidth = Math.max(4, size * 0.028);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (motif === "nativity") {
+        // Stable roof
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.56, -size * 0.05);
+        ctx.lineTo(0, -size * 0.45);
+        ctx.lineTo(size * 0.56, -size * 0.05);
+        ctx.stroke();
+        // Ground line
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.55, size * 0.36);
+        ctx.lineTo(size * 0.55, size * 0.36);
+        ctx.stroke();
+        // Star
+        drawStar(ctx, 0, -size * 0.54, 4, size * 0.14, size * 0.04, theme.accent);
+        // Joseph & Mary silhouettes
+        ctx.beginPath();
+        ctx.arc(-size * 0.25, size * 0.02, size * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.36, size * 0.36);
+        ctx.quadraticCurveTo(-size * 0.25, size * 0.06, -size * 0.14, size * 0.36);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(size * 0.25, size * 0.05, size * 0.07, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.15, size * 0.36);
+        ctx.quadraticCurveTo(size * 0.25, size * 0.08, size * 0.35, size * 0.36);
+        ctx.fill();
+
+        // Manger
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.13, size * 0.36);
+        ctx.lineTo(size * 0.13, size * 0.36);
+        ctx.lineTo(size * 0.09, size * 0.21);
+        ctx.lineTo(-size * 0.09, size * 0.21);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, size * 0.19, size * 0.05, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (motif === "manger") {
+        // Halo
+        ctx.beginPath();
+        ctx.arc(0, -size * 0.04, size * 0.22, 0, Math.PI * 2);
+        ctx.stroke();
+        // Cross cradle
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.28, size * 0.36);
+        ctx.lineTo(size * 0.28, size * 0.05);
+        ctx.moveTo(size * 0.28, size * 0.36);
+        ctx.lineTo(-size * 0.28, size * 0.05);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -size * 0.04, size * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        drawStar(ctx, 0, -size * 0.42, 4, size * 0.15, size * 0.045, theme.accent);
+      } else if (motif === "cross_olive") {
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.46);
+        ctx.lineTo(0, size * 0.42);
+        ctx.moveTo(-size * 0.26, -size * 0.16);
+        ctx.lineTo(size * 0.26, -size * 0.16);
+        ctx.lineWidth = size * 0.055;
+        ctx.stroke();
+        ctx.lineWidth = size * 0.025;
+        ctx.beginPath();
+        ctx.arc(0, -size * 0.16, size * 0.18, 0, Math.PI * 2);
+        ctx.stroke();
+        // Olive leaves
+        for (let side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(side * size * 0.18, size * 0.28, size * 0.12, size * 0.045, side * -0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (motif === "star_bethlehem") {
+        drawStar(ctx, 0, -size * 0.08, 4, size * 0.44, size * 0.1, theme.accent);
+        drawStar(ctx, 0, -size * 0.08, 4, size * 0.25, size * 0.055, theme.text);
+        ctx.beginPath();
+        ctx.arc(0, -size * 0.08, size * 0.055, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (motif === "candle_classic") {
+        ctx.fillRect(-size * 0.12, -size * 0.05, size * 0.24, size * 0.45);
+        ctx.beginPath();
+        ctx.ellipse(0, size * 0.4, size * 0.28, size * 0.06, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.44);
+        ctx.quadraticCurveTo(size * 0.14, -size * 0.2, 0, -size * 0.1);
+        ctx.quadraticCurveTo(-size * 0.14, -size * 0.2, 0, -size * 0.44);
+        ctx.fillStyle = theme.text;
+        ctx.fill();
+      } else if (motif === "glasses_toast") {
+        for (let side of [-1, 1]) {
+          ctx.save();
+          ctx.rotate(side * -0.22);
+          ctx.translate(side * size * 0.15, 0);
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.11, -size * 0.28);
+          ctx.lineTo(size * 0.11, -size * 0.28);
+          ctx.lineTo(size * 0.06, size * 0.04);
+          ctx.lineTo(-size * 0.06, size * 0.04);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, size * 0.04);
+          ctx.lineTo(0, size * 0.34);
+          ctx.moveTo(-size * 0.1, size * 0.34);
+          ctx.lineTo(size * 0.1, size * 0.34);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawStar(ctx, 0, -size * 0.36, 4, size * 0.1, size * 0.03, theme.text);
+      } else if (motif === "clock_midnight") {
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.4, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * size * 0.31, Math.sin(a) * size * 0.31);
+          ctx.lineTo(Math.cos(a) * size * 0.37, Math.sin(a) * size * 0.37);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -size * 0.25);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(size * 0.06, -size * 0.22);
+        ctx.stroke();
+      } else if (motif === "fireworks") {
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * size * 0.1, Math.sin(a) * size * 0.1);
+          ctx.lineTo(Math.cos(a) * size * (i % 2 === 0 ? 0.44 : 0.28), Math.sin(a) * size * (i % 2 === 0 ? 0.44 : 0.28));
+          ctx.stroke();
+        }
+        drawStar(ctx, 0, 0, 4, size * 0.12, size * 0.04, theme.text);
+      } else if (motif === "sunrise_cross") {
+        ctx.beginPath();
+        ctx.arc(0, size * 0.2, size * 0.34, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.5, size * 0.2);
+        ctx.lineTo(size * 0.5, size * 0.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.38);
+        ctx.lineTo(0, size * 0.14);
+        ctx.moveTo(-size * 0.16, -size * 0.2);
+        ctx.lineTo(size * 0.16, -size * 0.2);
+        ctx.stroke();
+      } else if (motif === "crowns") {
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.38, size * 0.25);
+        ctx.lineTo(-size * 0.44, -size * 0.16);
+        ctx.lineTo(-size * 0.18, size * 0.02);
+        ctx.lineTo(0, -size * 0.32);
+        ctx.lineTo(size * 0.18, size * 0.02);
+        ctx.lineTo(size * 0.44, -size * 0.16);
+        ctx.lineTo(size * 0.38, size * 0.25);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillRect(-size * 0.38, size * 0.25, size * 0.76, size * 0.09);
+      } else if (motif === "three_kings") {
+        drawStar(ctx, 0, -size * 0.42, 4, size * 0.15, size * 0.04, theme.accent);
+        const xs = [-0.28, 0, 0.28];
+        xs.forEach((x, idx) => {
+          const h = idx === 1 ? -0.05 : 0.03;
+          ctx.beginPath();
+          ctx.arc(size * x, size * h, size * 0.07, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(size * (x - 0.11), size * 0.36);
+          ctx.quadraticCurveTo(size * x, size * (h + 0.04), size * (x + 0.11), size * 0.36);
+          ctx.fill();
+        });
+      } else if (motif === "gifts_chest") {
+        ctx.strokeRect(-size * 0.34, -size * 0.05, size * 0.68, size * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.36, -size * 0.05);
+        ctx.quadraticCurveTo(0, -size * 0.36, size * 0.36, -size * 0.05);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillRect(-size * 0.06, -size * 0.05, size * 0.12, size * 0.4);
+        ctx.beginPath();
+        ctx.arc(0, size * 0.11, size * 0.065, 0, Math.PI * 2);
+        ctx.fillStyle = theme.text;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCard() {
+      const isSquare = els.formatSelect.value === "1:1";
+      const W = 1080;
+      const H = isSquare ? 1080 : 1920;
+      els.canvas.width = W;
+      els.canvas.height = H;
+      els.canvas.classList.toggle("ratio-square", isSquare);
+
+      const ctx = els.canvas.getContext("2d");
+      const theme = THEMES[els.themeSelect.value];
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, theme.bgTop);
+      bg.addColorStop(1, theme.bgBottom);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle decorative stars
+      ctx.fillStyle = theme.accent + "33";
+      for (let i = 0; i < 42; i++) {
+        const sx = (i * 239) % W;
+        const sy = (i * 389) % H;
+        const sr = (i % 3) + 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ornamental classic frame
+      if (els.frameToggle.checked) {
+        const pad = isSquare ? 42 : 52;
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad + 16, pad + 16, W - (pad + 16) * 2, H - (pad + 16) * 2);
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Motif
+      const motifY = isSquare ? 225 : 365;
+      const motifSize = isSquare ? 230 : 320;
+      drawMotif(ctx, els.motifSelect.value, W / 2, motifY, motifSize, theme);
+
+      // Recipient
+      let y = isSquare ? 375 : 595;
+      const recipient = els.recipientInput.value.trim();
+      if (recipient) {
+        ctx.font = `italic 600 ${isSquare ? 38 : 48}px Georgia, serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(`Para ${recipient}`, W / 2, y);
+        y += isSquare ? 56 : 74;
+      }
+
+      // Main Title (large & punchy for mobile)
+      ctx.font = `700 ${isSquare ? 78 : 96}px Georgia, "Times New Roman", serif`;
+      ctx.fillStyle = theme.accent;
+      const titleLines = wrapText(ctx, els.titleInput.value.trim() || "¡Felices Fiestas!", W - 180);
+      titleLines.forEach((line) => {
+        ctx.fillText(line, W / 2, y);
+        y += isSquare ? 84 : 104;
+      });
+
+      // Subtitle
+      const subtitle = els.subtitleInput.value.trim();
+      if (subtitle) {
+        ctx.font = `italic 500 ${isSquare ? 36 : 46}px Georgia, serif`;
+        ctx.fillStyle = theme.muted;
+        ctx.fillText(subtitle, W / 2, y + 6);
+        y += isSquare ? 68 : 92;
+      }
+
+      // Divider
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 140, y);
+      ctx.lineTo(W / 2 + 140, y);
+      ctx.stroke();
+      y += isSquare ? 54 : 84;
+
+      // Main message box (extra large, readable on mobile Status)
+      const msgFont = isSquare ? 50 : 62;
+      const lineHeight = isSquare ? 68 : 84;
+      ctx.font = `600 ${msgFont}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.fillStyle = theme.text;
+      const msgLines = wrapText(ctx, els.mainMsgInput.value.trim(), W - 190);
+      const boxTop = y - 16;
+      const maxBoxBottom = isSquare ? H - 195 : H - 290;
+      const maxLines = Math.max(1, Math.floor((maxBoxBottom - boxTop) / lineHeight));
+      const drawLines = msgLines.slice(0, maxLines);
+
+      drawLines.forEach((line, idx) => {
+        ctx.fillText(line, W / 2, y + idx * lineHeight + lineHeight * 0.35);
+      });
+
+      // Small note above signature (editable / removable)
+      const smallNote = els.smallNoteInput.value.trim();
+      const bottomBase = isSquare ? H - 145 : H - 215;
+      if (smallNote) {
+        ctx.font = `italic 500 ${isSquare ? 30 : 38}px Georgia, serif`;
+        ctx.fillStyle = theme.muted;
+        const noteLines = wrapText(ctx, smallNote, W - 200).slice(0, 2);
+        noteLines.forEach((nl, i) => {
+          ctx.fillText(nl, W / 2, bottomBase + i * (isSquare ? 36 : 44));
+        });
+      }
+
+      // Signature
+      const sig = els.signatureInput.value.trim();
+      if (sig) {
+        ctx.font = `700 ${isSquare ? 34 : 44}px Georgia, serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(`— ${sig}`, W / 2, isSquare ? H - 78 : H - 115);
+      }
+    }
+
+    // Event bindings
+    els.occasionChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        els.occasionChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.occasion = chip.dataset.occasion;
+        els.titleInput.value = OCCASIONS[state.occasion].title;
+        els.subtitleInput.value = OCCASIONS[state.occasion].subtitle;
+        populateMotifs();
+        applySuggestedPhrase(true);
+      });
+    });
+
+    els.toneSelect.addEventListener("change", () => applySuggestedPhrase(true));
+    els.nextPhraseBtn.addEventListener("click", () => {
+      state.phraseIndex += 1;
+      applySuggestedPhrase(false);
+    });
+
+    [
+      els.formatSelect,
+      els.themeSelect,
+      els.motifSelect,
+      els.frameToggle,
+      els.titleInput,
+      els.recipientInput,
+      els.subtitleInput,
+      els.mainMsgInput,
+      els.smallNoteInput,
+      els.signatureInput
+    ].forEach((el) => {
+      el.addEventListener("input", drawCard);
+      el.addEventListener("change", drawCard);
+    });
+
+    els.regenWaBtn.addEventListener("click", () => {
+      syncWaText();
+      els.copyStatus.textContent = "Texto de WhatsApp regenerado.";
+    });
+
+    els.copyWaBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(els.waTextInput.value);
+        els.copyStatus.textContent = "Texto copiado al portapapeles.";
+      } catch {
+        els.waTextInput.select();
+        document.execCommand("copy");
+        els.copyStatus.textContent = "Texto copiado.";
+      }
+    });
+
+    els.sendWaBtn.addEventListener("click", () => {
+      const url = "https://wa.me/?text=" + encodeURIComponent(els.waTextInput.value);
+      window.open(url, "_blank", "noopener");
+    });
+
+    els.downloadBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      const slug = state.occasion + "-" + els.formatSelect.value.replace(":", "x");
+      link.download = `felicitacion-${slug}.png`;
+      link.href = els.canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Init
+    populateMotifs();
+    applySuggestedPhrase(true);
+  </script>
+</body>
+</html>

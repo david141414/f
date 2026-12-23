@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fernandez.click</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f8fafc;
+      --acc: #d4af37;
+      --emerald: #0b4f3e;
+      --blue: #2176ae;
+      --txt: #0f172a;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 1.35rem; }
+    .profile { text-align: center; user-select: none; width: 100%; }
+    .banner-logo { max-width: 310px; width: 92%; height: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+    .banner-logo:active { transform: scale(.96); }
+    .profile p { font-size: .95rem; opacity: .75; margin-top: .4rem; font-weight: 500; }
+
+    /* Option 4: Floating Icon Tabs */
+    .tabs-wrapper {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .6rem;
+      padding: .42rem;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      padding: .62rem .75rem;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--txt);
+      opacity: .65;
+      font-weight: 600;
+      font-size: .92rem;
+      cursor: pointer;
+      transition: all .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      opacity: 1;
+      background: var(--bg);
+      border-color: var(--acc);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+      font-weight: 700;
+    }
+    .tab-btn.active svg {
+      stroke: var(--emerald);
+    }
+
+    .links-list { width: 100%; display: flex; flex-direction: column; gap: .9rem; }
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--card);
+      color: var(--txt);
+      text-decoration: none;
+      padding: .85rem 1.1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      transition: transform .15s, border-color .2s, box-shadow .2s;
+    }
+    .link-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--acc);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+    .link-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+      font-size: 1.35rem;
+    }
+    .link-title { font-weight: 600; font-size: 1rem; flex-grow: 1; }
+    
+    /* Modales (PIN y Panel Admin) */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px); z-index: 100; overflow-y: auto; padding: 1.5rem 1rem; justify-content: center; align-items: flex-start; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 480px; border-radius: 16px; padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; border: 1px solid #cbd5e1; box-shadow: 0 20px 40px rgba(0,0,0,.2); margin: auto 0; }
+    .pin-box { max-width: 310px; text-align: center; }
+    .pin-input { font-size: 1.5rem; letter-spacing: .4rem; text-align: center; padding: .65rem; border-radius: 10px; border: 2px solid #0b4f3e; background: #f8fafc; color: #0f172a; width: 100%; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: .75rem; }
+    .admin-section { background: #f8fafc; padding: 1rem; border-radius: 12px; display: flex; flex-direction: column; gap: .7rem; border: 1px solid #e2e8f0; }
+    .admin-section h3 { font-size: .95rem; color: #0b4f3e; }
+    label { font-size: .8rem; font-weight: 600; color: #334155; display: flex; flex-direction: column; gap: .3rem; }
+    input[type="text"], input[type="url"], input[type="password"], select { padding: .6rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; width: 100%; font-size: .9rem; }
+    input[type="color"] { width: 100%; height: 36px; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; background: #fff; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .btn { padding: .65rem 1rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: .9rem; }
+    .btn-emerald { background: #0b4f3e; color: #ffffff; }
+    .btn-gold { background: #d4af37; color: #0f172a; }
+    .btn-blue { background: #2176ae; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; padding: .3rem .6rem; font-size: .75rem; }
+    .btn-close { background: #e2e8f0; color: #1e293b; }
+    .admin-link-item { display: flex; justify-content: space-between; align-items: center; gap: .5rem; background: #ffffff; padding: .6rem .75rem; border-radius: 8px; font-size: .85rem; border: 1px solid #e2e8f0; }
+    .admin-link-item.is-hidden { opacity: .55; background: #f1f5f9; }
+    .link-meta { display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+    .link-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .link-badges { display: flex; align-items: center; gap: 6px; font-size: .72rem; }
+    .clicks-badge { color: #0b4f3e; font-weight: 700; }
+    .cat-badge { background: #e2e8f0; color: #334155; padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .btn-icon { padding: .28rem .48rem; font-size: .75rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-vis-on { background: #15803d; color: #fff; }
+    .btn-vis-off { background: #94a3b8; color: #fff; }
+    .preset-bar { display: flex; gap: .5rem; }
+    .preset-btn { flex: 1; padding: .45rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: .78rem; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="profile">
+      <img id="view-banner" class="banner-logo" src="banner-light.png" alt="fernandez.click" onclick="handleTap()" />
+      <p id="view-bio"></p>
+    </div>
+
+    <!-- Selector Estilo 4: Floating Icon Tabs -->
+    <div class="tabs-wrapper" role="tablist">
+      <button type="button" id="tab-enlaces" class="tab-btn active" onclick="switchTab('enlaces')" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span id="label-tab-1">Enlaces</span>
+      </button>
+      <button type="button" id="tab-otros" class="tab-btn" onclick="switchTab('otros')" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span id="label-tab-2">Otros</span>
+      </button>
+    </div>
+
+    <div id="links-container" class="links-list"><p style="text-align:center;opacity:.6">Cargando enlaces...</p></div>
+  </div>
+
+  <div id="pin-modal" class="modal-overlay">
+    <div class="modal-box pin-box">
+      <h3 style="color:#0b4f3e">Acceso Administrador</h3>
+      <p style="font-size:.85rem;color:#475569">Introduce tu PIN secreto</p>
+      <input type="password" id="pin-field" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter')verifyPin()" />
+      <div class="row">
+        <button class="btn btn-close" onclick="closeModal('pin-modal')">Cancelar</button>
+        <button class="btn btn-emerald" onclick="verifyPin()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="admin-header"><h2 style="color:#0b4f3e">Panel fernandez.click</h2><button class="btn btn-close" onclick="closeModal('admin-modal')">Cerrar</button></div>
+      <div class="admin-section">
+        <h3>1. Tema, Logo y PIN</h3>
+        <div class="preset-bar">
+          <button type="button" class="preset-btn" style="background:#ffffff;color:#0f172a" onclick="applyPreset('light')">☀️ Modo Claro</button>
+          <button type="button" class="preset-btn" style="background:#062b22;color:#ffffff" onclick="applyPreset('dark')">🌙 Modo Oscuro</button>
+        </div>
+        <label>Descripción bajo el logo <input type="text" id="in-bio" /></label>
+        <label>Archivo de banner o URL (ej: banner-light.png) <input type="text" id="in-avatar" /><input type="file" accept="image/*" onchange="upImg(event,'in-avatar')" /></label>
+        <div class="row"><label>Color Fondo <input type="color" id="in-bg" /></label><label>Color Tarjetas <input type="color" id="in-card" /></label></div>
+        <label>PIN (inicial 1234) <input type="text" id="in-pin" maxlength="8" /></label>
+        <button class="btn btn-emerald" id="btn-save" onclick="saveCfg()">Guardar perfil</button>
+      </div>
+      <div class="admin-section">
+        <h3 id="form-link-title">2. Añadir Nuevo Enlace</h3>
+        <label>Nombre <input type="text" id="new-title" placeholder="Ej: Porra Peña Sevilla" /></label>
+        <label>Enlace (URL) <input type="url" id="new-url" placeholder="https://porra.fernandez.click" /></label>
+        <label>Pestaña donde se muestra
+          <select id="new-cat">
+            <option value="enlaces">🔗 Enlaces (Principal)</option>
+            <option value="otros">🎛️ Otros</option>
+          </select>
+        </label>
+        <label>Emoji, URL logo o subir imagen <input type="text" id="new-icon" placeholder="⚽ o subir foto" /><input type="file" accept="image/*" onchange="upImg(event,'new-icon')" /></label>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-blue" id="btn-save-link" style="flex:1" onclick="saveLink()">+ Añadir enlace</button>
+          <button class="btn btn-close" id="btn-cancel-edit" style="display:none" onclick="resetLinkForm()">Cancelar</button>
+        </div>
+      </div>
+      <div class="admin-section">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>3. Enlaces Activos y Estadísticas</h3>
+          <span id="total-clicks-badge" style="font-size:.78rem;color:#0b4f3e;font-weight:700"></span>
+        </div>
+        <div id="admin-links-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SB_URL = 'https://ihclmujluncxhamwitke.supabase.co';
+    const SB_KEY = 'sb_publishable_ZXIHIzVBFmjgdwxS-6zOaA_djTCpQh6';
+    const headers = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+    let cfg = {}, links = [], taps = 0, timer = null, editId = null, activeTab = 'enlaces';
+
+    function fixUrl(u) { return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const t1 = document.getElementById('tab-enlaces');
+      const t2 = document.getElementById('tab-otros');
+      t1.classList.toggle('active', tab === 'enlaces');
+      t2.classList.toggle('active', tab === 'otros');
+      t1.setAttribute('aria-selected', tab === 'enlaces');
+      t2.setAttribute('aria-selected', tab === 'otros');
+      render();
+    }
+
+    function isDarkColor(hex) {
+      if (!hex || !hex.startsWith('#') || hex.length < 7) return false;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 < 128;
+    }
+
+    function applyThemeColors(bg, card) {
+      const darkBg = isDarkColor(bg);
+      const darkCard = isDarkColor(card);
+      document.documentElement.style.setProperty('--bg', bg);
+      document.documentElement.style.setProperty('--card', card);
+      document.documentElement.style.setProperty('--txt', darkCard ? '#ffffff' : '#0f172a');
+      document.documentElement.style.setProperty('--border', darkCard ? 'rgba(212,175,55,0.35)' : 'rgba(15,23,42,0.12)');
+      document.body.style.color = darkBg ? '#ffffff' : '#0f172a';
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'light') {
+        document.getElementById('in-bg').value = '#ffffff';
+        document.getElementById('in-card').value = '#f8fafc';
+        document.getElementById('in-avatar').value = 'banner-light.png';
+      } else {
+        document.getElementById('in-bg').value = '#062b22';
+        document.getElementById('in-card').value = '#0e4738';
+        document.getElementById('in-avatar').value = 'banner.png';
+      }
+    }
+
+    function handleTap() {
+      taps++; clearTimeout(timer);
+      if (taps >= 5) { taps = 0; document.getElementById('pin-field').value = ''; document.getElementById('pin-modal').classList.add('active'); setTimeout(() => document.getElementById('pin-field').focus(), 100); }
+      else timer = setTimeout(() => taps = 0, 1500);
+    }
+
+    function verifyPin() {
+      if (document.getElementById('pin-field').value.trim() === String(cfg.admin_pin || '1234')) { closeModal('pin-modal'); openAdmin(); }
+      else { alert('PIN incorrecto'); document.getElementById('pin-field').value = ''; }
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    async function loadData() {
+      try {
+        const [cRes, lRes] = await Promise.all([
+          fetch(SB_URL + '/rest/v1/site_config?id=eq.1&select=*', { headers }),
+          fetch(SB_URL + '/rest/v1/site_links?select=*&order=position.asc,id.asc', { headers })
+        ]);
+        const cData = await cRes.json(), lData = await lRes.json();
+        if (Array.isArray(cData) && cData[0]) cfg = cData[0];
+        if (Array.isArray(lData)) links = lData;
+      } catch (e) { console.error(e); }
+      render();
+    }
+
+    function trackClick(id) {
+      const item = links.find(x => x.id === id);
+      const nextClicks = (item && typeof item.clicks === 'number' ? item.clicks : 0) + 1;
+      if (item) item.clicks = nextClicks;
+      fetch(SB_URL + '/rest/v1/site_links?id=eq.' + id, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ clicks: nextClicks }),
+        keepalive: true
+      }).catch(() => {});
+    }
+
+    function render() {
+      const bg = cfg.bg_color || '#ffffff';
+      const card = cfg.card_color || '#f8fafc';
+      applyThemeColors(bg, card);
+
+      document.getElementById('view-bio').textContent = cfg.bio || '';
+      if (cfg.avatar && cfg.avatar !== 'logo.png') {
+        document.getElementById('view-banner').src = cfg.avatar;
+      }
+
+      const box = document.getElementById('links-container'), adm = document.getElementById('admin-links-list');
+      const tabLinks = links.filter(l => l.visible !== false && (l.category || 'enlaces') === activeTab);
+      box.innerHTML = tabLinks.length
+        ? ''
+        : `<p style="text-align:center;opacity:.6;font-size:.9rem;padding:1rem 0">No hay elementos en ${activeTab === 'enlaces' ? 'Enlaces' : 'Otros'} todavía.</p>`;
+      adm.innerHTML = '';
+
+      let totalClicks = 0;
+      links.forEach((l, i) => {
+        const isVisible = l.visible !== false;
+        const cat = l.category || 'enlaces';
+        const count = typeof l.clicks === 'number' ? l.clicks : 0;
+        totalClicks += count;
+
+        if (isVisible && cat === activeTab) {
+          const cleanUrl = fixUrl(l.url);
+          const img = l.icon && (l.icon.startsWith('http') || l.icon.startsWith('data:image') || l.icon.endsWith('.png'));
+          const ico = img ? `<img src="${l.icon}" class="link-icon" />` : `<div class="link-icon">${l.icon || '🔗'}</div>`;
+          box.innerHTML += `<a href="${cleanUrl}" target="_blank" rel="noopener" class="link-card" onclick="trackClick(${l.id})">${ico}<span class="link-title">${l.title}</span></a>`;
+        }
+
+        adm.innerHTML += `<div class="admin-link-item ${isVisible ? '' : 'is-hidden'}">
+          <div class="link-meta">
+            <span>${l.title} ${isVisible ? '' : '(Oculto)'}</span>
+            <div class="link-badges">
+              <span class="cat-badge">${cat === 'otros' ? 'Otros' : 'Enlaces'}</span>
+              <span class="clicks-badge">👆 ${count} ${count === 1 ? 'clic' : 'clics'}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0">
+            <button class="btn-icon ${isVisible ? 'btn-vis-on' : 'btn-vis-off'}" title="${isVisible ? 'Ocultar enlace' : 'Mostrar enlace'}" onclick="toggleVisible(${i})">${isVisible ? '👁️' : '🙈'}</button>
+            <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="editLink(${i})">✏️</button>
+            <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},-1)">↑</button>
+            <button class="btn btn-close" style="padding:.25rem .45rem;font-size:.75rem" onclick="moveLink(${i},1)">↓</button>
+            <button class="btn btn-danger" onclick="delLink(${l.id})">Borrar</button>
+          </div>
+        </div>`;
+      });
+
+      document.getElementById('total-clicks-badge').textContent = 'Total: ' + totalClicks + ' clics';
+    }
+
+    async function toggleVisible(i) {
+      const l = links[i];
+      const nextState = l.visible === false ? true : false;
+      const res = await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + l.id, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ visible: nextState })
+      });
+      if (!res.ok) return alert('Error al cambiar visibilidad: ' + await res.text());
+      loadData();
+    }
+
+    function openAdmin() {
+      document.getElementById('in-bio').value = cfg.bio || '';
+      document.getElementById('in-avatar').value = cfg.avatar === 'logo.png' ? 'banner-light.png' : (cfg.avatar || 'banner-light.png');
+      document.getElementById('in-bg').value = cfg.bg_color || '#ffffff';
+      document.getElementById('in-card').value = cfg.card_color || '#f8fafc';
+      document.getElementById('in-pin').value = cfg.admin_pin || '1234';
+      document.getElementById('admin-modal').classList.add('active');
+    }
+
+    async function saveCfg() {
+      const b = document.getElementById('btn-save'); b.textContent = 'Guardando...';
+      const body = JSON.stringify({
+        bio: document.getElementById('in-bio').value,
+        avatar: document.getElementById('in-avatar').value,
+        bg_color: document.getElementById('in-bg').value,
+        card_color: document.getElementById('in-card').value,
+        admin_pin: document.getElementById('in-pin').value.trim() || '1234'
+      });
+      const res = await fetch(SB_URL + '/rest/v1/site_config?id=eq.1', { method: 'PATCH', headers, body });
+      if (!res.ok) { b.textContent = 'Guardar perfil'; return alert('Error al guardar perfil: ' + await res.text()); }
+      b.textContent = '¡Guardado!'; setTimeout(() => b.textContent = 'Guardar perfil', 1500); loadData();
+    }
+
+    function editLink(i) {
+      const l = links[i]; editId = l.id;
+      document.getElementById('new-title').value = l.title;
+      document.getElementById('new-url').value = l.url;
+      document.getElementById('new-cat').value = l.category || 'enlaces';
+      document.getElementById('new-icon').value = l.icon || '';
+      document.getElementById('form-link-title').textContent = '2. Editando Enlace';
+      document.getElementById('btn-save-link').textContent = 'Guardar cambios';
+      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+    }
+
+    function resetLinkForm() {
+      editId = null;
+      ['new-title','new-url','new-icon'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('new-cat').value = 'enlaces';
+      document.getElementById('form-link-title').textContent = '2. Añadir Nuevo Enlace';
+      document.getElementById('btn-save-link').textContent = '+ Añadir enlace';
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+    }
+
+    async function saveLink() {
+      const title = document.getElementById('new-title').value.trim();
+      let url = document.getElementById('new-url').value.trim();
+      const category = document.getElementById('new-cat').value;
+      const icon = document.getElementById('new-icon').value.trim() || '🔗';
+      if (!title || !url) return alert('Escribe nombre y URL.');
+      url = fixUrl(url);
+
+      const btn = document.getElementById('btn-save-link');
+      const oldTxt = btn.textContent;
+      btn.textContent = 'Guardando...';
+      btn.disabled = true;
+
+      try {
+        let res;
+        if (editId) {
+          res = await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + editId, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ title, url, icon, category })
+          });
+        } else {
+          res = await fetch(SB_URL + '/rest/v1/site_links', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ title, url, icon, category, position: links.length, clicks: 0, visible: true })
+          });
+        }
+
+        if (!res.ok) {
+          const errText = await res.text();
+          alert('No se pudo guardar en Supabase. Revisa que hayas ejecutado el SQL de las columnas nuevas (category, clicks, visible).\n\nDetalle: ' + errText);
+          return;
+        }
+
+        resetLinkForm();
+        await loadData();
+      } catch (e) {
+        alert('Error de conexión: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        if (btn.textContent === 'Guardando...') btn.textContent = oldTxt;
+      }
+    }
+
+    async function delLink(id) { if (editId === id) resetLinkForm(); await fetch(SB_URL + '/rest/v1/site_links?id=eq.' + id, { method: 'DELETE', headers }); loadData(); }
+
+    async function moveLink(i, d) {
+      const t = i + d; if (t < 0 || t >= links.length) return;
+      await Promise.all([
+        fetch(SB_URL + '/rest/v1/site_links?id=eq.' + links[i].id, { method: 'PATCH', headers, body: JSON.stringify({ position: t }) }),
+        fetch(SB_URL + '/rest/v1/site_links?id=eq.' + links[t].id, { method: 'PATCH', headers, body: JSON.stringify({ position: i }) })
+      ]);
+      loadData();
+    }
+
+    function upImg(e, id) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0, 160, 160); document.getElementById(id).value = c.toDataURL('image/webp', 0.8); }; img.src = ev.target.result; };
+      r.readAsDataURL(f);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
